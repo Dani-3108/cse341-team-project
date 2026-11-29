@@ -3,6 +3,7 @@ import { closeDb, connectToDb, getDb } from '../src/db/connect.js';
 import { initializeDatabase } from '../src/db/initialize.js';
 
 const connectionString = inject('MONGODB_TEST_URI');
+process.env.SESSION_SECRET = 'test-session-secret';
 
 beforeAll(async () => {
   await connectToDb({

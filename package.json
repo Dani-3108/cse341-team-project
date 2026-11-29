@@ -1,8 +1,10 @@
 {
 	"name": "kizuna-rail-byui-demo",
 	"dependencies": {
+		"bcrypt": "^6.0.0",
 		"ejs": "^6.0.1",
 		"express": "^5.1.0",
+		"express-session": "^1.19.0",
 		"mongodb": "^7.5.0",
 		"mongoose": "^9.13.1",
 		"swagger-ui-express": "^5.0.1"
@@ -15,7 +17,7 @@
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"lint": "eslint .",
-		"lint:fix": "eslint . --fix", 
+		"lint:fix": "eslint . --fix",
 		"swagger": "node swagger.js"
 	},
 	"type": "module",

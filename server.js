@@ -4,6 +4,12 @@ import { connectToDb } from './src/db/connect.js';
 const NODE_ENV = process.env.NODE_ENV?.toLowerCase() || 'production';
 const PORT = process.env.PORT || 3000;
 
+const sessionSecret = process.env.SESSION_SECRET;
+
+if (!sessionSecret) {
+    throw new Error('SESSION_SECRET required.');
+}
+
 // Connect to MongoDB before accepting requests.
 await connectToDb();
 
