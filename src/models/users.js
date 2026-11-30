@@ -1,0 +1,32 @@
+import User from './schemas/users.js';
+import bcrypt from 'bcrypt';
+import Role from './schemas/roles.js';
+
+
+export const findUserByEmail = async (email) => {
+    return User.findOne({ email }).populate('role');
+};
+
+export const verifyPassword = async (password, passwordHash) => {
+    return bcrypt.compare(password, passwordHash);
+};
+
+export const createUser = async ({ displayName, username, email, password })=> {
+    const customerRole = await Role.findOne({ name: 'customer' });
+
+    if (!customerRole) {
+        throw new Error('Customer role not found. Run npm run db:import to seed the roles.');
+    };
+
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    const newUser = await User.create({
+        displayName,
+        username,
+        email,
+        passwordHash,
+        role: customerRole._id
+    });
+
+    return newUser._id.toString();
+}

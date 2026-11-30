@@ -4,6 +4,8 @@ import { Router } from 'express';
 import { homePage, aboutPage, testErrorPage } from './index.js';
 import apiRouter from './api-routes.js';
 import ejsRouter from './ejs-routes.js';
+import authRouter from './auth.js';
+import adminRouter from './admin.js';
 
 const router = Router();
 
@@ -27,5 +29,7 @@ router.get('/500', testErrorPage);
 
 router.use('/api', apiRouter);
 router.use('/', ejsRouter);
+router.use('/', authRouter);
+router.use('/', adminRouter);
 
 export default router;
