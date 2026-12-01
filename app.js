@@ -7,6 +7,7 @@ import routes from './src/routes/router.js';
 import swaggerUi from 'swagger-ui-express';
 import swaggerDocument from './swagger.json' with { type: 'json' };
 import session from 'express-session';
+import { loadSessionUser } from './src/middleware/auth.js';
 
 
 
@@ -40,6 +41,7 @@ app.use(session({
     cookie: { maxAge: 60 * 60 * 1000 }
 }));
 
+app.use(loadSessionUser);
 app.use(globalMiddleware);
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 app.use('/', routes);
