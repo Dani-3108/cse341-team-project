@@ -53,8 +53,11 @@ export const login = async (req, res) => {
             email: user.email,
             role: user.role.name
         };
+        if (user.role.name === 'admin') {
+            return res.redirect('/admin/dashboard');
+        }
+        return res.redirect('/dashboard');
         
-        return res.redirect('/');
     } catch (error) {
         console.error(error);
         return res.status(500).render('auth/login', { title: 'Login', error: 'Something went wrong. Please try again later.' });

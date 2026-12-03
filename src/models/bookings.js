@@ -11,3 +11,7 @@ export async function getAllBookings() {
 export async function getBookingById(id) {
     return booking.findOne({ id }).lean();
 }
+
+export async function getBookingsByEmail(email) {
+    return booking.find({ 'passengers.email': email }).lean();
+}

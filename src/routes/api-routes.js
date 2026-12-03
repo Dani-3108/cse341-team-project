@@ -2,7 +2,8 @@
 import { Router } from 'express';
 import { getAllTrips, getTripById } from '../controllers/trips.js';
 import { getSchedulesForTrip, getSchedulesForTripAndMonth } from '../controllers/schedules.js';
-import { getAllBookings } from '../controllers/bookings.js';
+import { getAllBookings, getMyBookings } from '../controllers/bookings.js';
+import { requireApiLogin } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -240,5 +241,41 @@ router.get('/trips/:id/schedules', (req, res) => {
  *                   example: Failed to fetch bookings
  */
 router.get('/bookings', getAllBookings);
+
+/**
+ * @swagger
+ * /api/bookings/me:
+ *   get:
+ *     summary: Get the authenticated user's bookings
+ *     tags: [Bookings]
+ *     responses:
+ *       200:
+ *         description: Bookings retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 bookings:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: string
+ *                       scheduleId:
+ *                         type: number
+ *                       tripId:
+ *                         type: string
+ *                       ticketClass:
+ *                         type: string
+ *                       selectedDay:
+ *                         type: string
+ *       401:
+ *         description: User is not authenticated
+ *       500:
+ *         description: Internal server error
+ */
+router.get('/bookings/me', requireApiLogin, getMyBookings);
 
 export default router;

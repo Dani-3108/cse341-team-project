@@ -1,0 +1,63 @@
+<%- include('partials/header') %>
+
+    <article id="user-dashboard">
+
+        <h1>Welcome, <%= user.displayName %>!</h1>
+
+        <section>
+            <h2>Manage Your Account</h2>
+
+            <nav>
+                <a href="/bookings-admin">Manage Bookings</a>
+                <a href="/users-admin">Manage Account</a>
+            </nav>
+        </section>
+
+        <section>
+            <h2>My Bookings</h2>
+
+            <p id="dashboard-loading">
+                Loading bookings...
+            </p>
+
+            <p id="dashboard-empty" hidden>
+                You do not have any bookings.
+            </p>
+
+            <p id="dashboard-error" hidden>
+                Failed to load bookings.
+            </p>
+
+            <div id="dashboard-bookings"></div>
+
+            <template id="dashboard-booking-template">
+                <article class="booking-card">
+
+                    <h3>
+                        Booking: <span class="booking-id"></span>
+                    </h3>
+
+                    <p>
+                        Trip: <span class="booking-trip"></span>
+                    </p>
+
+                    <p>
+                        Schedule: <span class="booking-schedule"></span>
+                    </p>
+
+                    <p>
+                        Class: <span class="booking-class"></span>
+                    </p>
+
+                    <p>
+                        Day: <span class="booking-day"></span>
+                    </p>
+
+                </article>
+            </template>
+
+        </section>
+
+    </article>
+
+<%- include('partials/footer') %>

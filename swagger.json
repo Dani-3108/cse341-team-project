@@ -341,6 +341,57 @@
           }
         }
       }
+    },
+    "/api/bookings/me": {
+      "get": {
+        "summary": "Get the authenticated user's bookings",
+        "tags": [
+          "Bookings"
+        ],
+        "responses": {
+          "200": {
+            "description": "Bookings retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "bookings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "scheduleId": {
+                            "type": "number"
+                          },
+                          "tripId": {
+                            "type": "string"
+                          },
+                          "ticketClass": {
+                            "type": "string"
+                          },
+                          "selectedDay": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User is not authenticated"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
     }
   },
   "components": {},
