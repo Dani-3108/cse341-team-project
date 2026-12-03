@@ -3,6 +3,7 @@ import { getDb } from '../db/connect.js';
 import { generateBookingCode } from '../includes/helpers.js';
 import { getScheduleById } from '../models/schedules.js';
 import { getTripById } from '../models/trips.js';
+import { getBookingsByEmail } from '../models/bookings.js';
 
 export async function getAllBookings(req, res) {
     try {
@@ -81,6 +82,28 @@ export const bookingsAdminPage = (req, res) => {
         title: 'Bookings Admin'
     });
 };
+
+export async function getMyBookings(req, res) {
+    try {
+        const bookings = await getBookingsByEmail(req.user.email);
+
+        return res.status(200).json({
+            bookings: bookings.map((booking) => ({
+                id: booking.id,
+                scheduleId: booking.scheduleId,
+                tripId: booking.tripId,
+                ticketClass: booking.ticketClass,
+                selectedDay: booking.selectedDay
+            }))
+        });
+    } catch (error) {
+        console.error('Error fetching user bookings:', error);
+
+        return res.status(500).json({
+            message: 'Failed to fetch user bookings'
+        });
+    }
+}
 
 export { bookingPage, processBookingRequest };
     

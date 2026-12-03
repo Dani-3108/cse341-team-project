@@ -263,6 +263,7 @@ document.addEventListener('DOMContentLoaded', () => {
     hookTripsCatalog();
     hookTripSchedules();
     hookBookingsAdmin();
+    hookUserDashboard();
 });
 
 const hookBookingsAdmin = async () => {
@@ -321,3 +322,62 @@ const hookBookingsAdmin = async () => {
         loadingEl.hidden = true;
     }
 };
+
+async function hookUserDashboard() {
+    const dashboard = document.querySelector('#user-dashboard');
+
+    if (!dashboard) return;
+
+    const list = dashboard.querySelector('#dashboard-bookings');
+    const template = dashboard.querySelector('#dashboard-booking-template');
+    const loading = dashboard.querySelector('#dashboard-loading');
+    const empty = dashboard.querySelector('#dashboard-empty');
+    const errorMessage = dashboard.querySelector('#dashboard-error');
+
+    try {
+        const response = await fetch('/api/bookings/me');
+
+        if (!response.ok) {
+            throw new Error('Failed to fetch bookings');
+        }
+
+        const { bookings } = await response.json();
+
+        if (bookings.length === 0) {
+            empty.hidden = false;
+            return;
+        }
+
+        const fragment = document.createDocumentFragment();
+
+        bookings.forEach((booking) => {
+            const card = template.content.cloneNode(true);
+
+            card.querySelector('.booking-id').textContent =
+                booking.id;
+
+            card.querySelector('.booking-trip').textContent =
+                booking.tripId;
+
+            card.querySelector('.booking-schedule').textContent =
+                booking.scheduleId;
+
+            card.querySelector('.booking-class').textContent =
+                booking.ticketClass;
+
+            card.querySelector('.booking-day').textContent =
+                booking.selectedDay;
+
+            fragment.appendChild(card);
+        });
+
+        list.replaceChildren(fragment);
+
+    } catch (error) {
+        console.error(error);
+        errorMessage.hidden = false;
+
+    } finally {
+        loading.hidden = true;
+    }
+}
