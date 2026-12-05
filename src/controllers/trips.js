@@ -6,20 +6,25 @@ import {
     getTripFilterOptions as findTripFilterOptions
 } from '../models/trips.js';
 import { parsePagination } from '../includes/pagination.js';
+import { parseTripFilters, buildTripFilter } from '../includes/trip-filters.js';
 
 export async function getAllTrips(req, res) {
     try {
-        const { page, limit, errors } = parsePagination(req.query);
+        const { page, limit, errors: paginationErrors } = parsePagination(req.query);
+        const { filters, errors: filterErrors } = parseTripFilters(req.query, findTripFilterOptions());
+        const errors = [...paginationErrors, ...filterErrors];
 
         if (errors.length > 0) {
             return res.status(400).json({ errors });
         }
         const skip = (page - 1) * limit;
-        const { trips, totalItems } = await findPaginatedTrips({ skip, limit });
+        const tripFilter = buildTripFilter(filters);
+        const { trips, totalItems } = await findPaginatedTrips({ filter: tripFilter, skip, limit });
         const totalPages = Math.ceil(totalItems / limit);
 
         return res.status(200).json({
             trips,
+            filters,
             pagination: {
                 page,
                 limit,
