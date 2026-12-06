@@ -1,39 +1,3 @@
-const hookRegionSorter = () => {
-    const regionSelect = document.getElementById('region-filter');
-    if (regionSelect) {
-        regionSelect.addEventListener('change', () => {
-            const selectedRegion = regionSelect.value;
-            const url = new URL(window.location.href);
-
-            if (selectedRegion && selectedRegion !== 'all') {
-                url.searchParams.set('region', selectedRegion);
-            } else {
-                url.searchParams.delete('region');
-            }
-            
-            window.location.href = url.toString();
-        });
-    }
-};
-
-const hookSeasonSorter = () => {
-    const seasonSelect = document.getElementById('season-filter');
-    if (seasonSelect) {
-        seasonSelect.addEventListener('change', () => {
-            const selectedSeason = seasonSelect.value;
-            const url = new URL(window.location.href);
-
-            if (selectedSeason && selectedSeason !== 'all') {
-                url.searchParams.set('season', selectedSeason);
-            } else {
-                url.searchParams.delete('season');
-            }
-            
-            window.location.href = url.toString();
-        });
-    }
-};
-
 const hookTrainsCatalog = async () => {
     const listEl = document.getElementById('trains-list');
     const templateEl = document.getElementById('train-card-template');
@@ -97,6 +61,12 @@ const hookTripsCatalog = () => {
     const prevEl = document.getElementById('trips-prev');
     const nextEl = document.getElementById('trips-next');
     const pageInfoEl = document.getElementById('trips-page-info');
+    const emptyEl = document.getElementById('trips-empty');
+    const filtersFormEl = document.getElementById('filters');
+    const regionSelectEl = document.getElementById('region-filter');
+    const seasonSelectEl = document.getElementById('season-filter');
+    const keywordEl = document.getElementById('keyword-filter');
+    const clearBtnEl = document.getElementById('filters-clear');
 
     if (!listEl || !templateEl) {
         return;
@@ -104,7 +74,18 @@ const hookTripsCatalog = () => {
 
     let currentPage = 1;
 
+    // The URL is the single source of truth: the controls just mirror it.
+    const syncControlsFromUrl = () => {
+        const params = new URLSearchParams(window.location.search);
+
+        regionSelectEl.value = params.get('region') || 'all';
+        seasonSelectEl.value = params.get('season') || 'all';
+        keywordEl.value = params.get('q') || '';
+    };
+
     const loadTrips = async () => {
+        syncControlsFromUrl();
+        emptyEl.hidden = true;
         if (loadingEl) {
             loadingEl.hidden = false;
         }
@@ -116,9 +97,11 @@ const hookTripsCatalog = () => {
             const params = new URLSearchParams(window.location.search);
             const apiParams = new URLSearchParams({ limit: '10' });
 
-            if (params.has('page')) {
-                apiParams.set('page', params.get('page'));
-            }
+            ['page', 'region', 'season', 'q'].forEach((name) => {
+                if (params.has(name)) {
+                    apiParams.set(name, params.get(name));
+                }
+            });
 
             const response = await fetch(`/api/trips?${apiParams}`);
             if (!response.ok) {
@@ -162,6 +145,7 @@ const hookTripsCatalog = () => {
             const { page, totalPages, hasNextPage, hasPreviousPage } = payload.pagination;
             currentPage = page;
 
+            emptyEl.hidden = trips.length > 0;
             paginationEl.hidden = totalPages === 0;
             pageInfoEl.textContent = `Page ${page} of ${totalPages}`;
             prevEl.disabled = !hasPreviousPage;
@@ -187,6 +171,45 @@ const hookTripsCatalog = () => {
         loadTrips();
     };
 
+    const applyFilters = () => {
+        const url = new URL(window.location.href);
+        const keyword = keywordEl.value.trim();
+
+        if (regionSelectEl.value === 'all') {
+            url.searchParams.delete('region');
+        } else {
+            url.searchParams.set('region', regionSelectEl.value);
+        }
+
+        if (seasonSelectEl.value === 'all') {
+            url.searchParams.delete('season');
+        } else {
+            url.searchParams.set('season', seasonSelectEl.value);
+        }
+
+        if (keyword === '') {
+            url.searchParams.delete('q');
+        } else {
+            url.searchParams.set('q', keyword);
+        }
+
+        // A new filter can have fewer pages, so always go back to page 1.
+        url.searchParams.delete('page');
+
+        window.history.pushState({}, '', url);
+        loadTrips();
+    };
+
+    filtersFormEl.addEventListener('submit', (event) => {
+        event.preventDefault();
+        applyFilters();
+    });
+    regionSelectEl.addEventListener('change', applyFilters);
+    seasonSelectEl.addEventListener('change', applyFilters);
+    clearBtnEl.addEventListener('click', () => {
+        window.history.pushState({}, '', window.location.pathname);
+        loadTrips();
+    });
     prevEl.addEventListener('click', () => goToPage(currentPage - 1));
     nextEl.addEventListener('click', () => goToPage(currentPage + 1));
     window.addEventListener('popstate', loadTrips);
@@ -266,8 +289,6 @@ const hookTripSchedules = () => {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-    hookRegionSorter();
-    hookSeasonSorter();
     hookTrainsCatalog();
     hookTripsCatalog();
     hookTripSchedules();
