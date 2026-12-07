@@ -45,3 +45,7 @@ export const getPaginatedUsers = async ({ filter, skip, limit }) => {
 
     return { users, totalItems };
 };
+
+export const findRoleByName = async (roleName) => {
+    return Role.findOne({ name: roleName }).lean();
+};
