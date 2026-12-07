@@ -30,3 +30,18 @@ export const createUser = async ({ displayName, username, email, password })=> {
 
     return newUser._id.toString();
 }
+
+export const getPaginatedUsers = async ({ filter, skip, limit }) => {
+    const [users, totalItems] = await Promise.all([
+        User.find(filter)
+            .select('-passwordHash')
+            .populate('role')
+            .sort({ username: 1, _id: 1 })
+            .skip(skip)
+            .limit(limit)
+            .lean(),
+        User.countDocuments(filter)
+    ]);
+
+    return { users, totalItems };
+};
