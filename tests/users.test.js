@@ -145,6 +145,49 @@ describe('GET /api/users pagination', () => {
         expect(secondPage.body.pagination.hasNextPage).toBe(true);
     });
 
+    test('returns all users without duplicates across pages', async () => {
+        const allUsers = [];
+
+        for (let page = 1; page <= 3; page++) {
+            const response = await adminAgent.get(`/api/users?page=${page}&limit=10`);
+            expect(response.status).toBe(200);
+            allUsers.push(...response.body.users);
+        }
+
+        const ids = allUsers.map((user) => user._id);
+        const expectedUsers = await User.find({}).select('_id').lean();
+        const expectedIds = expectedUsers.map((user) => user._id.toString());
+
+        expect(ids).toHaveLength(21);
+        expect(new Set(ids).size).toBe(21);
+        expect([...ids].sort()).toEqual(expectedIds.sort());
+    });
+
+    test('returns correct metadata for an empty result set', async () => {
+        vi.spyOn(User, 'find').mockReturnValue({
+            select: vi.fn().mockReturnThis(),
+            populate: vi.fn().mockReturnThis(),
+            sort: vi.fn().mockReturnThis(),
+            skip: vi.fn().mockReturnThis(),
+            limit: vi.fn().mockReturnThis(),
+            lean: vi.fn().mockResolvedValue([])
+        });
+        vi.spyOn(User, 'countDocuments').mockResolvedValue(0);
+
+        const response = await adminAgent.get('/api/users?page=1&limit=10');
+
+        expect(response.status).toBe(200);
+        expect(response.body.users).toEqual([]);
+        expect(response.body.pagination).toEqual({
+            page: 1,
+            limit: 10,
+            totalItems: 0,
+            totalPages: 0,
+            hasNextPage: false,
+            hasPreviousPage: false
+        });
+    });
+
     test('returns the remaining user on the last page', async () => {
         const response = await adminAgent.get('/api/users?page=3');
 
